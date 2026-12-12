@@ -1,16 +1,32 @@
-﻿version: 2
+version: 2
 updates:
   - package-ecosystem: npm
     directory: /server
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Обновления патчей и минорных версий приходят одним PR вместо пяти:
+    # список из десятка отдельных PR приходилось разбирать вручную.
+    groups:
+      server-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+
   - package-ecosystem: npm
     directory: /web
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      web-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions-patch-minor:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]

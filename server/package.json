@@ -11,16 +11,16 @@
     "start:single": "node src/index.js"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1187.0",
-    "@aws-sdk/s3-request-presigner": "^3.1187.0",
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^10.1.12",
     "archiver": "^8.0.0",
     "better-sqlite3": "^12.4.1",
     "bwip-js": "^4.5.1",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.9",
     "moy-nalog": "^2.1.0",
-    "nodemailer": "^10.6.5",
+    "nodemailer": "^10.6.6",
     "pdfkit": "^0.21.0"
   },
   "overrides": {

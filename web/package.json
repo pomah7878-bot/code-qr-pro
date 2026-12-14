@@ -11,9 +11,9 @@
     "@zxing/library": "^0.23.0",
     "pdfjs-dist": "^6.5.438",
     "vue": "^3.5.47",
-    "vue-router": "^5.6.1",
+    "vue-router": "^5.7.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-    "zxing-wasm": "^3.1.8"
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

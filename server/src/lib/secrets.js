@@ -24,9 +24,18 @@ function key() {
     }
   }
   const generated = randomBytes(32);
-  writeFileSync(keyFile, generated, { mode: 0o600 });
+  try {
+    // wx: только один процесс может создать файл; остальные воркеры читают его же,
+    // иначе у процессов кластера оказались бы разные ключи.
+    writeFileSync(keyFile, generated, { mode: 0o600, flag: 'wx' });
+    cachedKey = generated;
+  } catch (err) {
+    if (err?.code !== 'EEXIST') throw err;
+    const fromFile = readFileSync(keyFile);
+    if (fromFile.length !== 32) throw new Error('Файл ключа приложения повреждён');
+    cachedKey = fromFile;
+  }
   try { chmodSync(keyFile, 0o600); } catch { /* not owner */ }
-  cachedKey = generated;
   return cachedKey;
 }
 

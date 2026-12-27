@@ -11,6 +11,7 @@ import { renderBrandEmail } from './lib/email-template.js';
 import { publicUrl } from './lib/public-url.js';
 import { logLogin } from './lib/auth-events.js';
 import { VIEW_COOKIE, getViewSession, destroyViewSession } from './lib/view-session.js';
+import { encryptionKey } from './lib/secrets.js';
 
 const EMAIL_RE = /^[^\s@<>(),;:"\\\[\]]{1,64}@[^\s@<>(),;:"\\\[\]]{1,255}\.[^\s@<>(),;:"\\\[\]]{1,63}$/;
 const attempts = new Map(); // ip -> { n, reset }
@@ -26,7 +27,13 @@ function rateLimit(ip, max = 10, windowMs = 60_000) {
 setInterval(() => { const t = Date.now(); for (const [k, v] of attempts) if (t > v.reset) attempts.delete(k); }, 60_000).unref();
 
 const COOKIE = 'cq_session';
-const RESET_SECRET = process.env.PASSWORD_RESET_SECRET || process.env.APP_SECRET || 'code-qr-pro-password-reset';
+const RESET_SECRET_ENV = process.env.PASSWORD_RESET_SECRET || process.env.APP_SECRET;
+// Без env используем локальный ключ приложения (.app-key): он общий для всех
+// воркеров и не является известной константой из репозитория.
+const RESET_SECRET = RESET_SECRET_ENV || encryptionKey().toString('base64');
+if (!RESET_SECRET_ENV) {
+  console.warn('[config] PASSWORD_RESET_SECRET/APP_SECRET не заданы — коды восстановления пароля хешируются локальным ключом приложения');
+}
 const resetCodeHash = (userId, code) => createHash('sha256').update(`${userId}:${code}:${RESET_SECRET}`).digest('hex');
 
 function lockStatus(email) {

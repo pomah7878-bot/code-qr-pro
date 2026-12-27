@@ -1,4 +1,4 @@
-import { randomInt, createHash, timingSafeEqual } from 'node:crypto';
+import { randomInt, createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { db, usageToday } from './db.js';
 import { recordConversion } from './lib/analytics.js';
 import { hashPassword, verifyPassword, createSession, sessionUser, destroySession, publicUser, publicWorkspace, workspaceFor, sessionDaysFor } from './auth.js';
@@ -34,7 +34,7 @@ const RESET_SECRET = RESET_SECRET_ENV || encryptionKey().toString('base64');
 if (!RESET_SECRET_ENV) {
   console.warn('[config] PASSWORD_RESET_SECRET/APP_SECRET не заданы — коды восстановления пароля хешируются локальным ключом приложения');
 }
-const resetCodeHash = (userId, code) => createHash('sha256').update(`${userId}:${code}:${RESET_SECRET}`).digest('hex');
+const resetCodeHash = (userId, code) => createHmac('sha256', RESET_SECRET).update(`${userId}:${code}`).digest('hex');
 
 function lockStatus(email) {
   const row = db.prepare('SELECT locked_until FROM login_attempts WHERE email=?').get(email);

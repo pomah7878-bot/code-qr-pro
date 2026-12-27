@@ -136,7 +136,9 @@ export async function registerApiRoutes(app) {
     const gtin = String(req.query?.gtin || '').replace(/\D/g, '');
     if (directUrl) {
       try { target = new URL(directUrl); } catch { return reply.code(400).send({ error: 'Некорректный URL картинки' }); }
-      if (target.protocol !== 'https:' || !hostAllowed(target.hostname.toLowerCase())) {
+      if (target.protocol !== 'https:' || target.username || target.password
+        || (target.port && target.port !== '443')
+        || !hostAllowed(target.hostname.toLowerCase())) {
         return reply.code(403).send({ error: 'Этот источник картинок не разрешён' });
       }
     } else if (gtin) {
@@ -168,6 +170,7 @@ export async function registerApiRoutes(app) {
     try {
       const res = await fetch(target.toString(), {
         headers: { 'User-Agent': 'CODE-QR-PRO/1.0 (+https://code-qr.stockcity.ru)', Accept: 'image/*' },
+        redirect: 'error',
         signal: AbortSignal.timeout(12000)
       });
       if (!res.ok) return reply.code(404).send({ error: `Картинка недоступна (HTTP ${res.status})` });

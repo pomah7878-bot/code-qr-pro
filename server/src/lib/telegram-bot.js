@@ -21,7 +21,9 @@ const BACKUP_DIR = process.env.BACKUP_DIR || '/opt/backups/code-qr';
 let polling = false;
 let botMe = null;
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const money = (n) => Number(n || 0).toLocaleString('ru-RU');
 const dt = (v) => {
   if (!v) return '—';

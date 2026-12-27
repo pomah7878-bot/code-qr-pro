@@ -8,6 +8,7 @@ import {
 } from './lib/mailer.js';
 import { renderBrandEmail } from './lib/email-template.js';
 import { pumpMailQueue } from './lib/mail-queue.js';
+import { isValidEmail } from './lib/validate-email.js';
 
 const SEGMENTS = {
   all: { label: 'Все активные', where: "u.status='active' AND u.email_opt_out=0" },
@@ -63,7 +64,7 @@ export async function registerAdminMailRoutes(app) {
       const port = Math.round(Number(b.port));
       if (!Number.isFinite(port) || port < 1 || port > 65535) return reply.code(400).send({ error: 'Порт: 1–65535' });
     }
-    if (b.fromEmail !== undefined && String(b.fromEmail) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.fromEmail))) {
+    if (b.fromEmail !== undefined && String(b.fromEmail) && !isValidEmail(String(b.fromEmail))) {
       return reply.code(400).send({ error: 'Некорректный email отправителя' });
     }
     const pairs = [
@@ -87,7 +88,7 @@ export async function registerAdminMailRoutes(app) {
   app.post('/api/admin/settings/smtp/test', { preHandler: requireAdmin }, async (req, reply) => {
     if (!smtpConfigured()) return reply.code(400).send({ error: 'Сначала заполните SMTP-настройки' });
     const to = String(req.body?.to || req.user.email || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return reply.code(400).send({ error: 'Некорректный адрес получателя' });
+    if (!isValidEmail(to)) return reply.code(400).send({ error: 'Некорректный адрес получателя' });
     try {
       await verifySmtp();
       const { html, text } = renderBrandEmail({

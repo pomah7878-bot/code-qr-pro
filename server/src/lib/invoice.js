@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
 import { join } from 'node:path';
 import { getSetting } from '../settings.js';
+import { isValidEmail } from './validate-email.js';
 
 const FONT = join(import.meta.dirname, '..', '..', 'assets', 'LiberationSans-Regular.ttf');
 
@@ -39,7 +40,7 @@ export function validateBuyer(input = {}) {
   if (inn.length === 10 && !/^\d{9}$/.test(kpp)) errors.push('КПП организации — 9 цифр');
   if (kpp && !/^\d{9}$/.test(kpp)) errors.push('КПП должен содержать 9 цифр');
   if (address.length < 5 || address.length > 400) errors.push('Укажите юридический адрес организации');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('Некорректный email для счёта');
+  if (email && !isValidEmail(email)) errors.push('Некорректный email для счёта');
   return {
     ok: errors.length === 0,
     error: errors[0] || '',

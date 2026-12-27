@@ -145,6 +145,26 @@ export function mailTemplateList() {
   return MAIL_TEMPLATES.map((t) => ({ ...t }));
 }
 
+// Явный switch вместо TEMPLATES[template]: пользовательское имя шаблона
+// не должно выбирать произвольное свойство объекта (constructor, __proto__ и т.п.).
+function buildTemplatePayload(template, user, vars) {
+  switch (template) {
+    case 'access_restored': return TEMPLATES.access_restored(user, vars);
+    case 'twofa_reset': return TEMPLATES.twofa_reset(user, vars);
+    case 'password_reset': return TEMPLATES.password_reset(user, vars);
+    case 'premium_granted': return TEMPLATES.premium_granted(user, vars);
+    case 'premium_renewed': return TEMPLATES.premium_renewed(user, vars);
+    case 'premium_expiring': return TEMPLATES.premium_expiring(user, vars);
+    case 'premium_expired': return TEMPLATES.premium_expired(user, vars);
+    case 'trial_expiring': return TEMPLATES.trial_expiring(user, vars);
+    case 'trial_ended': return TEMPLATES.trial_ended(user, vars);
+    case 'compensation': return TEMPLATES.compensation(user, vars);
+    case 'payment_failed': return TEMPLATES.payment_failed(user, vars);
+    case 'account_blocked': return TEMPLATES.account_blocked(user, vars);
+    default: return null;
+  }
+}
+
 /** Отправка письма клиенту. Бросает ошибку, если SMTP не настроен или отправка не удалась. */
 export async function sendClientMessage(user, { template = 'custom', subject = '', text = '', vars = {} } = {}) {
   if (!smtpConfigured()) throw new Error('Почта (SMTP) не настроена — письмо не отправить');
@@ -156,9 +176,8 @@ export async function sendClientMessage(user, { template = 'custom', subject = '
     if (!s || !t) throw new Error('Заполните тему и текст письма');
     payload = { subject: s, title: s, badge: 'Сообщение', intro: t, ctaLabel: 'Открыть кабинет', ctaUrl: `${site()}/app` };
   } else {
-    const builder = TEMPLATES[template];
-    if (!builder) throw new Error('Неизвестный шаблон письма');
-    payload = builder(user, vars || {});
+    payload = buildTemplatePayload(template, user, vars || {});
+    if (!payload) throw new Error('Неизвестный шаблон письма');
   }
   const { html, text: plain } = renderBrandEmail({
     title: payload.title,
@@ -196,10 +215,8 @@ export async function notifyClient(user, template, vars = {}) {
 
 /** HTML письма для предпросмотра в админке (без отправки). */
 export function previewClientMessage(user, { template = 'custom', subject = '', text = '', vars = {} } = {}) {
-  const builder = template === 'custom' ? null : TEMPLATES[template];
-  const payload = builder
-    ? builder(user || {}, vars || {})
-    : { subject: subject || 'Сообщение', title: subject || 'Сообщение', badge: 'Сообщение', intro: text || '', ctaLabel: 'Открыть кабинет', ctaUrl: `${site()}/app` };
+  const payload = (template === 'custom' ? null : buildTemplatePayload(template, user || {}, vars || {}))
+    || { subject: subject || 'Сообщение', title: subject || 'Сообщение', badge: 'Сообщение', intro: text || '', ctaLabel: 'Открыть кабинет', ctaUrl: `${site()}/app` };
   const rendered = renderBrandEmail({
     title: payload.title,
     preheader: payload.intro,

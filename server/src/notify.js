@@ -6,7 +6,9 @@ import { generateInvoicePdf } from './lib/invoice.js';
 
 export const notifyConfigured = tgConfigured;
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const PLAN_TITLE = (order) => String(order?.plan_title || order?.plan || 'тариф').slice(0, 120);
 const money = (n) => Number(n || 0).toLocaleString('ru-RU');
 const orderStatus = { pending: 'ожидает оплаты', paid: 'оплачен', canceled: 'отменён', refunded: 'возврат' };

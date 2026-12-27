@@ -4,10 +4,9 @@ const VISITOR_KEY = 'cq_visitor_id';
 const SESSION_KEY = 'cq_session_id';
 
 function randomId(prefix) {
-  const raw = (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
-    ? globalThis.crypto.randomUUID().replace(/-/g, '')
-    : Math.random().toString(36).slice(2) + Date.now().toString(36);
-  return prefix + raw.slice(0, 24);
+  const bytes = new Uint8Array(12);
+  globalThis.crypto.getRandomValues(bytes);
+  return prefix + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function getVisitor() {

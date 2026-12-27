@@ -7,9 +7,9 @@ import { sendMail, publicUrl } from './lib/mailer.js';
 import { renderBrandEmail } from './lib/email-template.js';
 import { logLogin } from './lib/auth-events.js';
 import { audit } from './lib/audit.js';
+import { isValidEmail } from './lib/validate-email.js';
 
 const COOKIE = 'cq_session';
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_LABEL = { operator: 'Сотрудник', manager: 'Менеджер', viewer: 'Просмотр' };
 const acceptAttempts = new Map();
 
@@ -121,7 +121,7 @@ export async function registerTeamRoutes(app) {
     const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 160);
     const name = String(req.body?.name || '').trim().slice(0, 100);
     const role = req.body?.role === 'viewer' ? 'viewer' : req.body?.role === 'manager' ? 'manager' : 'operator';
-    if (!EMAIL_RE.test(email)) return reply.code(400).send({ error: 'Некорректный email' });
+    if (!isValidEmail(email)) return reply.code(400).send({ error: 'Некорректный email' });
     if (email === String(owner.email || '').toLowerCase()) return reply.code(400).send({ error: 'Нельзя пригласить владельца аккаунта' });
     if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) return reply.code(409).send({ error: 'Этот email уже зарегистрирован. Используйте другой.' });
     const seats = seatInfo(owner);

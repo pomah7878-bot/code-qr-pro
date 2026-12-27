@@ -126,7 +126,11 @@ export function listKbArticles() {
 }
 
 export function saveKbArticle({ id, slug, title, summary, body, tags, published }) {
-  const cleanSlug = String(slug || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  const cleanSlug = String(slug || '').slice(0, 500).trim().toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+/, '')
+    .replace(/-+$/, '')
+    .slice(0, 80);
   if (!cleanSlug || !String(title || '').trim()) throw new Error('Нужны slug и заголовок');
   if (id) {
     db.prepare(

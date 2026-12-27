@@ -9,7 +9,7 @@ import { presignArtifact } from './lib/s3.js';
 import { ZipArchive } from 'archiver';
 import PDFDocument from 'pdfkit';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { isRowIndex } from './security.js';
 import { sendMail } from './lib/mailer.js';
 import { renderBrandEmail } from './lib/email-template.js';
@@ -173,7 +173,9 @@ export async function registerJobRoutes(app) {
     if (!isRowIndex(req.params.row)) return reply.code(400).send({ error: 'Некорректный номер строки' });
     const job = ownJob(req, reply);
     if (!job) return;
-    const p = join(JOBS_DIR, String(job.id), req.params.row + '.png');
+    const rowsDir = join(JOBS_DIR, String(Number(job.id)));
+    const p = join(rowsDir, `${Number(req.params.row)}.png`);
+    if (!p.startsWith(rowsDir + sep)) return reply.code(400).send({ error: 'Некорректный путь файла' });
     if (existsSync(p)) return reply.type('image/png').send(readFileSync(p));
     const item = db.prepare("SELECT * FROM job_items WHERE job_id=? AND row_index=? AND status='generated'").get(job.id, Number(req.params.row));
     if (!item) return reply.code(404).send({ error: 'Файл не найден' });
@@ -400,4 +402,3 @@ export async function registerJobRoutes(app) {
     return { ok: true, softDeleted: true };
   });
 }
-

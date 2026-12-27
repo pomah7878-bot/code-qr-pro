@@ -47,7 +47,10 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/printers' && req.method === 'GET') {
       const r = await ps(['-Command', '[Reflection.Assembly]::LoadWithPartialName(\'System.Drawing\') | Out-Null; [System.Drawing.Printing.PrinterSettings]::InstalledPrinters']);
-      if (r.code !== 0) return send(res, 500, { error: 'Не удалось получить список принтеров', detail: r.err.slice(0, 300) });
+      if (r.code !== 0) {
+        console.error('printers failed:', (r.err || r.out || '').slice(0, 300));
+        return send(res, 500, { error: 'Не удалось получить список принтеров' });
+      }
       return send(res, 200, { printers: r.out.split(/\r?\n/).map(s => s.trim()).filter(Boolean) });
     }
 
@@ -63,7 +66,10 @@ const server = http.createServer(async (req, res) => {
         const jsonPath = join(dir, 'job.json');
         writeFileSync(jsonPath, JSON.stringify(job));
         const r = await ps(['-File', join(__dirname, 'print.ps1'), '-JsonPath', jsonPath]);
-        if (r.code !== 0) return send(res, 500, { error: 'Ошибка печати', detail: (r.err || r.out).slice(0, 500) });
+        if (r.code !== 0) {
+          console.error('print failed:', (r.err || r.out || '').slice(0, 500));
+          return send(res, 500, { error: 'Ошибка печати' });
+        }
         const extra = {};
         const pngPath = join(dir, 'preview.png');
         if (job.savePng && existsSync(pngPath)) extra.pngBase64 = readFileSync(pngPath).toString('base64');
@@ -71,7 +77,7 @@ const server = http.createServer(async (req, res) => {
       } finally { rmSync(dir, { recursive: true, force: true }); }
     }
     send(res, 404, { error: 'Not found' });
-  } catch (e) { send(res, 500, { error: String(e?.message || e) }); }
+  } catch (e) { console.error('bridge request failed:', e); send(res, 500, { error: 'Внутренняя ошибка Bridge' }); }
 });
 
 server.listen(PORT, '127.0.0.1', () => {
